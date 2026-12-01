@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ricki's Interview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, loud, affectionate – a game night, not a form.
+   IDEA: a stack of 80s comic trading cards; every question is a card dealt onto the table.
+   PICTURE: the dealt card itself – big question, big answer control (mic or draggable puck).
+   COLOUR and TYPE: Top Trumps yellow, comic blue, stamp red on cream card stock; Bangers + Archivo.
+   LAYOUT: slim top bar with three tabs, one centred card column, results as a grid of mini trump cards. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd21f,#0f1433);--dot:light-dark(#f2b705,#1b2352);--ink:light-dark(#141414,#fbf3dc);
+--card:#f6ecd2;--cardink:#17130c;--blue:#1d3fbf;--red:#e0302b;--yel:#ffd21f;--line:#17130c;--muted:#5d5545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background:var(--bg) radial-gradient(var(--dot) 2px,transparent 2.5px) 0 0/14px 14px}
+h1,h2,.bang{font-family:Bangers,Impact,sans-serif;letter-spacing:.04em;font-weight:400}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px max(4vw,14px);border-bottom:4px solid var(--line);background:var(--blue);color:#fff}
+.top h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1;text-shadow:3px 3px 0 #000;color:var(--yel)}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 16px;border:3px solid #000;border-radius:10px;background:#fff;color:#000;font-weight:800;box-shadow:3px 3px 0 #000}
+.tab[aria-current=true]{background:var(--yel)}
+main{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 60px}
+.panel{background:var(--card);color:var(--cardink);border:4px solid var(--line);border-radius:22px;box-shadow:8px 8px 0 #000;padding:clamp(18px,3vw,32px)}
+.btn{min-height:48px;padding:0 20px;border:3px solid #000;border-radius:12px;background:var(--yel);color:#000;font-weight:800;box-shadow:4px 4px 0 #000;transition:transform .08s}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.btn.blue{background:var(--blue);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=number],textarea{width:100%;font-size:17px;padding:12px 14px;border:3px solid #000;border-radius:12px;background:#fff;color:#111}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{min-height:44px;padding:0 14px;border:3px solid #000;border-radius:999px;background:#fff;color:#000;font-weight:600}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff}
+.pstep.got::after{content:'✓';margin-left:6px;color:#1a8f3c;font-weight:800}.pstep.got[aria-pressed=true]::after{color:#9ff0b5}
+.muted{color:var(--muted);font-size:14px}
+/* squad */
+.squad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.squad h2{font-size:34px;margin:0 0 6px;line-height:1.05}
+.people{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.people li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border:3px solid #000;border-radius:14px}
+.badge{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-family:Bangers;font-size:22px;border:3px solid #000}
+.people .nm{font-weight:800;flex:1}.people .rl{font-size:13px;color:var(--muted)}
+.rolebtn{border:0;background:none;padding:6px 0;font-size:13px;color:var(--blue);font-weight:700;text-decoration:underline dotted}
+.mini{min-height:40px;padding:0 12px;border:2px solid #000;border-radius:10px;background:#fff;font-weight:600}
+.empty{padding:24px;border:3px dashed #000;border-radius:14px;text-align:center;color:var(--muted)}
+/* play */
+.who{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}
+.who .chip{flex:none;scroll-snap-align:start}
+.deal{max-width:720px;margin:0 auto}
+.prog{height:14px;border:3px solid #000;border-radius:99px;background:#fff;overflow:hidden;margin:8px 0 18px}
+.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.qcard{position:relative;background:var(--card);color:var(--cardink);border:5px solid var(--line);border-radius:26px;box-shadow:10px 10px 0 #000;overflow:hidden}
+.qcard .lab{display:inline-block;margin:18px 0 0 18px;padding:4px 12px;background:var(--yel);border:3px solid #000;font-weight:800;font-size:14px;transform:rotate(-2deg)}
+.qcard .num{position:absolute;right:18px;top:14px;font-family:Bangers;font-size:22px;color:var(--blue)}
+.qcard h2{margin:14px 22px 6px;font-size:clamp(28px,5vw,44px);line-height:1.05;text-wrap:balance}
+.qcard .body{padding:10px 22px 24px}
+.burst{background:repeating-conic-gradient(from 0deg at 85% 0%,#ffe36b 0 6deg,#ffd21f 6deg 12deg);border-bottom:5px solid #000;padding-bottom:16px}
+.anim{animation:deal .38s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes deal{from{transform:translate(60px,30px) rotate(6deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.anim{animation:none}.prog i{transition:none}}
+.mic{flex:none;width:84px;height:84px;border-radius:50%;border:4px solid #000;background:var(--red);color:#fff;box-shadow:4px 4px 0 #000;display:grid;place-items:center}
+.mic svg{width:34px;height:34px}
+.mic.on{background:var(--blue);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(224,48,43,.35),4px 4px 0 #000}}
+.lead{margin:12px 22px 0;font-weight:800;font-size:18px;color:var(--blue)}
+.voice{display:inline-flex;align-items:center;gap:6px}.voice[aria-pressed=false]{opacity:.6}
+.rows{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;padding:6px 8px;border:2px solid #000;border-radius:12px;background:#fff}
+.prow.got{background:#e8f6ec}.pname{font-weight:800;font-size:15px;line-height:1.2}
+.prow.got .pname::after{content:' ✓';color:#1a8f3c}
+.fwrap{display:flex;gap:8px;align-items:center}.fwrap .fld{flex:1}
+.fld{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:2px solid #000;border-radius:10px;background:#fff;color:#111}
+.mmic{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #000;background:var(--red);color:#fff;display:grid;place-items:center}
+.mmic svg{width:22px;height:22px}.mmic.on{background:var(--blue);animation:pulse 1s infinite}
+.mtrack{position:relative;height:44px;margin:0 22px;touch-action:none;cursor:pointer}
+.mrail{position:absolute;left:0;right:0;top:15px;height:12px;border:2px solid #000;border-radius:99px;background:linear-gradient(90deg,#fff,#ffe36b 50%,#e0302b)}
+.mpuck{position:absolute;top:0;width:44px;height:44px;margin-left:-22px;border-radius:50%;border:3px solid #000;background:var(--blue);color:#fff;font-family:Bangers;font-size:19px;display:grid;place-items:center;box-shadow:2px 2px 0 #000;user-select:none;touch-action:none}
+.mpuck.unset{background:#ddd;color:#555}.mpuck.drag{transform:scale(1.15)}
+@media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr)}.mtrack{margin:4px 22px}}
+.live{min-height:22px;font-style:italic;color:var(--blue);font-size:15px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+/* rating */
+.rate{padding:8px 4px 4px}
+.big{font-family:Bangers;font-size:clamp(64px,14vw,108px);line-height:1;color:var(--red);text-shadow:4px 4px 0 #000;text-align:center}
+.big.unset{color:#bbb;text-shadow:none}
+.verdict{text-align:center;font-weight:800;font-size:18px;min-height:27px}
+.track{position:relative;height:64px;margin:18px 26px 8px;touch-action:none;cursor:pointer}
+.rail{position:absolute;left:0;right:0;top:24px;height:16px;border:3px solid #000;border-radius:99px;background:linear-gradient(90deg,#fff,#ffe36b 50%,#e0302b)}
+.puck{position:absolute;top:0;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:4px solid #000;background:var(--blue);color:#fff;font-family:Bangers;font-size:24px;display:grid;place-items:center;box-shadow:4px 4px 0 #000;cursor:grab;touch-action:none;user-select:none}
+.puck.drag{cursor:grabbing;transform:scale(1.12)}
+.ends{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--muted);margin:0 6px}
+/* trump cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px}
+.trump{background:#d9c49a;border-radius:18px;padding:12px;box-shadow:6px 6px 0 #000;border:3px solid #000;color:#111}
+.trump .in{background:var(--yel);border:3px solid #000;border-radius:8px;overflow:hidden}
+.trump .is{background:#fff7c2;border-bottom:3px solid #000;padding:4px 8px;font-weight:800;font-size:14px}
+.trump .pic{height:110px;display:grid;place-items:center;font-family:Bangers;font-size:58px;color:#fff;text-shadow:3px 3px 0 #000;background:var(--red) radial-gradient(#ff6b3d 2px,transparent 2.5px) 0 0/10px 10px;border-bottom:3px solid #000}
+.trump .ttl{font-family:Bangers;font-size:26px;line-height:1.05;padding:6px 8px;background:#fff;border-bottom:3px solid #000}
+.trump .ttl small{display:block;font-family:Archivo;font-weight:600;font-size:13px;color:#444}
+.trump .desc{font-size:13px;line-height:1.35;padding:6px 8px;background:#bfe0ff;border-bottom:3px solid #000}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 54px;border-bottom:2px solid #000;font-weight:800;font-size:14px}
+.st:last-child{border-bottom:0}.st span{padding:5px 8px;font-style:italic}.st b{background:#fff;border-left:2px solid #000;text-align:center;font-family:Bangers;font-size:22px;font-weight:400;color:var(--red)}
+.st.top span{background:#ffe9a8}
+.done{text-align:center}.done h2{font-size:48px;margin:8px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:720px){.squad{grid-template-columns:minmax(0,1fr)}.tabs{margin-left:0}.track{margin:18px 30px 8px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Ricki's Interview</h1>
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab" data-v="squad">1 · The squad</button>
+    <button class="tab" data-v="play">2 · Interview</button>
+    <button class="tab" data-v="cards">3 · The cards</button>
+  </nav>
+</header>
+<main id="app"><p class="bang" style="font-size:28px">Shuffling the deck…</p></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const Q=[
+{id:'A1',sec:'The Basics',q:'Full name',t:'text',s:'Name',skip:1},
+{id:'A2',sec:'The Basics',q:'Role',t:'choice',s:'Role',skip:1},
+{id:'A3',sec:'The Basics',q:"First things first – what do {n}'s friends actually call {him}? Any nicknames?",t:'text',s:'Nickname'},
+{id:'A4',sec:'The Basics',q:'How do you know {n}?',hint:'College roommate, cousin, work bestie…',t:'text',s:'How you know them'},
+{id:'A5',sec:'The Basics',q:'How many years have you known {n}?',t:'num',s:'Years known'},
+{id:'A6',sec:'The Basics',q:'Give me three words that sum {n} up.',t:'text',s:'Three words'},
+{id:'B1',sec:'Character File',q:'What is {n} known for in the friend group?',t:'text',s:'Known for'},
+{id:'B2',sec:'Character File',q:"What's {n}'s superpower – the thing {he} does better than anyone?",t:'text',s:'Superpower'},
+{id:'B3',sec:'Character File',q:"Everyone has one. What's {n}'s kryptonite?",t:'text',s:'Kryptonite'},
+{id:'B4',sec:'Character File',q:"What's {n}'s signature move, catchphrase or the thing {he} always says?",t:'text',s:'Signature move'},
+{id:'B5',sec:'Character File',q:"Your friend group pulls off a heist. What's {n}'s role?",t:'choice',o:['Mastermind','Getaway Driver','Smooth Talker','Muscle','Hacker','Inside Man','Wildcard'],s:'Heist role'},
+{id:'B6',sec:'Character File',q:'If {n} were an animal, what would {he} be?',t:'text',s:'Spirit animal'},
+{id:'B7',sec:'Character File',q:'{n} walks into the reception. What song is playing?',t:'text',s:'Anthem'},
+{id:'B8',sec:'Character File',q:"What's {n}'s go-to drink or food order?",t:'text',s:'Go-to order'},
+{id:'B9',sec:'Character File',q:"Tell me {n}'s most legendary story – in one sentence.",t:'text',s:'Legendary story'},
+{id:'B10',sec:'Character File',q:'Give me a fun real number about {n}.',hint:'Like Griffey’s "630 home runs" – countries visited, times late, coffees a day…',t:'num',s:'Signature number'},
+{id:'B11',sec:'Character File',q:'And what does that number count?',t:'text',s:'Number counts'},
+{id:'C1',st:'Dance Floor',q:'How likely is {n} to be first on the dance floor?'},
+{id:'C2',st:'Dance Floor',q:"Be honest – how good are {n}'s dance moves?"},
+{id:'C3',st:'Dance Floor',q:'How likely is {n} to start a dance circle or a conga line?'},
+{id:'C4',st:'Stamina',q:'How likely is {n} to still be going at 2am?'},
+{id:'C5',st:'Stamina',q:'How likely is {n} to make it to the after-party?'},
+{id:'C6',st:'Stamina',q:'How likely is {n} to show up to brunch the next morning looking fresh?'},
+{id:'C7',st:'Hype',q:'How loud will {n} cheer when you two walk in?'},
+{id:'C8',st:'Hype',q:'How likely is {n} to hype up a total stranger?'},
+{id:'C9',st:'Hype',q:'How good is {n} at getting a quiet room going?'},
+{id:'C10',st:'Loyalty',q:'How likely is {n} to pick up your 3am phone call?'},
+{id:'C11',st:'Loyalty',q:'How well can {n} keep a secret?'},
+{id:'C12',st:'Loyalty',q:'How likely is {n} to drop everything if you needed {him}?'},
+{id:'C13',st:'Chaos',q:'How likely is {n} to lose {his} phone, wallet or shoes on the night?'},
+{id:'C14',st:'Chaos',q:'How likely is {n} to say yes to a bad idea?'},
+{id:'C15',st:'Chaos',q:'How likely is {n} to grab the mic without being asked?'},
+{id:'C16',st:'Heart',q:'How likely is {n} to cry during the vows?'},
+{id:'C17',st:'Heart',q:"How good are {n}'s hugs?"},
+{id:'C18',st:'Heart',q:'How likely is {n} to make everyone emotional in a toast?'},
+{id:'C19',st:'Bonus',q:'Bonus round! How likely is {n} to catch the bouquet?'},
+{id:'C20',st:'Bonus',q:'How likely is {n} to be late to the ceremony?'},
+{id:'C21',st:'Bonus',q:'How likely is {n} to be the next one married?'},
+{id:'X1',q:'Anything funny',t:'text',s:'Funny thing to know'},{id:'X2',q:'Anything else',t:'text',s:'Anything else'}];
+Q.forEach(x=>{if(x.id[0]==='C'&&x.id.length<=3){x.t='rate';x.sec='1 to 100';x.s=x.id}});
+const LEADS=['Okay Ricki…','Next up, Ricki…','Ricki, be honest…','Alright Ricki…','Quick one, Ricki…','Ricki, think hard…','Go on, Ricki…'];
+const isHe=p=>p.role==='Groomsman'||p.role==='Best Man';
+function fill(s,p){const f=p.name.split(' ')[0],m=isHe(p);return s.replace(/\{n\}/g,f).replace(/\{he\}/g,m?'he':'she').replace(/\{him\}/g,m?'him':'her').replace(/\{his\}/g,m?'his':'her')}
+const DECK=[
+{id:'A3',sec:'The Basics',q:'What do her friends actually call her? Any nicknames?',t:'text',ph:'Bebs, Bea…'},
+{id:'A4',sec:'The Basics',q:'How do you know her?',t:'text',ph:'College, cousin, work…'},
+{id:'A5',sec:'The Basics',q:'How many years have you known her?',t:'num',ph:'Years'},
+{id:'B1',sec:'Character File',q:'What is she known for in the friend group?',t:'text'},
+{id:'B2',sec:'Character File',q:"What's her superpower – the thing she does better than anyone?",t:'text'},
+{id:'B3',sec:'Character File',q:"What's her kryptonite – her one weakness?",t:'text'},
+{id:'B4',sec:'Character File',q:'Her signature move, catchphrase or the thing she always says?',t:'text',opt:1},
+{id:'B5',sec:'Character File',q:"Your friend group pulls off a heist. What's her role?",t:'choice',o:['Mastermind','Getaway Driver','Smooth Talker','Muscle','Hacker','Inside Man','Wildcard']},
+{id:'B6',sec:'Character File',q:"What's her spirit animal?",t:'text',opt:1},
+{id:'B8',sec:'Character File',q:"What's her go-to drink or food order?",t:'text',opt:1},
+{id:'B9',sec:'Character File',q:'Her most legendary story, in one sentence?',t:'text',opt:1},
+{id:'B10',sec:'Character File',q:'Give me a fun real number about her.',hint:'Like Griffey’s "630 home runs" – countries visited, times late, coffees a day… Just the number here.',t:'num',ph:'e.g. 47'},
+{id:'B11',sec:'Character File',q:'And what does that number count?',t:'text',ph:'e.g. group chats named'},
+...Q.filter(x=>x.id[0]==='C').map(x=>({id:x.id,sec:x.st==='Bonus'?'Bonus round':'1 to 100 · '+x.st,st:x.st,q:x.q.replace(/\{n\}'s/g,'her').replace(/\{n\}/g,'she').replace(/\{he\}/g,'she').replace(/\{him\}/g,'her').replace(/\{his\}/g,'her').replace(/^How likely is she/,'How likely is she').replace(/\{n\}'s/g,'her'),t:'rate'})),
+{id:'X1',sec:'Open mic',q:'Anything funny I should know about her?',t:'text',opt:1},
+{id:'X2',sec:'Open mic',q:'Anything else you want on her card?',t:'text',opt:1}];
+const STATS=[['Dance Floor','The Dance Floor Menace'],['Stamina','The Last One Standing'],['Hype','The Hype Machine'],['Loyalty','The Ride-or-Die'],['Chaos','The Wildcard'],['Heart','The Big Softie']];
+const ROLES=['Bridesmaid','Maid of Honor'];const onlyB=()=>{S.people=S.people.filter(p=>ROLES.includes(p.role))};
+const S={view:'squad',people:[],ans:{},cur:null,qi:-1,newRole:'Bridesmaid',confirm:null};
+const app=document.getElementById('app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)};
+let db=null,dict=null,dl=null,listening=false;
+/* ---------- storage ---------- */
+const LS='wpf-v1';
+function cache(){try{localStorage.setItem(LS,JSON.stringify({people:S.people,ans:S.ans}))}catch(e){}}
+try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c){S.people=c.people||[];S.ans=c.ans||{};onlyB()}}catch(e){}
+const queue={};
+function save(path,dataFn){cache();if(!db)return;const q=queue[path]||(queue[path]={busy:false,again:false,t:0});
+ clearTimeout(q.t);q.t=setTimeout(run,600);
+ async function run(){if(q.busy){q.again=true;return}q.busy=true;
+  try{await db.doc(path).set(dataFn())}catch(e){if(e&&e.code==='invalid_argument')toast('Saved on this device only');else if(e&&e.code==='quota_exceeded')toast('Storage is full')}
+  q.busy=false;if(q.again){q.again=false;run()}}}
+const saveRoster=()=>save('game/roster',()=>({people:S.people}));
+const saveAns=pid=>save('answers/'+pid,()=>({a:S.ans[pid]||{}}));
+/* ---------- maths ---------- */
+function stats(pid){const a=S.ans[pid]||{};return STATS.map(([n],i)=>{const v=[1,2,3].map(k=>a['C'+(i*3+k)]).filter(x=>typeof x==='number');return v.length?Math.round(v.reduce((p,c)=>p+c,0)/v.length):null})}
+function answered(pid){const a=S.ans[pid]||{};return DECK.filter(x=>a[x.id]!==undefined&&a[x.id]!=='').length}
+function topIdx(st){let m=-1,i=-1;st.forEach((v,k)=>{if(v!==null&&v>m){m=v;i=k}});return i}
+const initials=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+/* ---------- views ---------- */
+function go(v){S.view=v;if(v==='play'&&S.qi<0&&S.people.some(p=>answered(p.id)))jump();if(listening)stopMic();render();window.scrollTo(0,0)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.v));
+function render(){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.v===S.view));
+ if(S.view==='squad')squad();else if(S.view==='play')play();else cards()}
+function squad(){
+ const list=S.people.length?`<ul class="people">${S.people.map(p=>`<li><span class="badge">${esc(initials(p.name))}</span><span class="nm">${esc(p.name)}<br><span class="rl"><button class="rolebtn" data-cyc="${esc(p.id)}" title="Tap to change role">${esc(p.role)} ▾</button> · ${answered(p.id)}/${DECK.length} answered</span></span>
+ <button class="mini" data-play="${esc(p.id)}">Answer</button><button class="mini" data-del="${esc(p.id)}">${S.confirm===p.id?'Sure?':'Remove'}</button></li>`).join('')}</ul>`:`<div class="empty">No one in the squad yet.<br>Add the bridesmaids on the left.</div>`;
+ app.innerHTML=`<div class="squad"><section class="panel"><h2>Ricki's bridesmaids</h2><p class="muted">Add anyone missing. Tap a role to switch between Bridesmaid and Maid of Honor.</p>
+ <form id="add"><label for="nm" class="sr">Name</label><input id="nm" type="text" placeholder="Full name" autocomplete="off">
+ <div class="row" style="margin:12px 0" role="group" aria-label="Role">${ROLES.map(r=>`<button type="button" class="chip" data-role="${r}" aria-pressed="${S.newRole===r}">${r}</button>`).join('')}</div>
+ <button class="btn red" type="submit">Add to the squad</button></form></section>
+ <section><h2 class="bang" style="font-size:34px;margin:0 0 12px">The squad · ${S.people.length}</h2>${list}
+ ${S.people.length?`<p style="margin-top:18px"><button class="btn blue" id="start">Start the interview</button></p>`:''}</section></div>`;
+ const nm=document.getElementById('nm');
+ document.getElementById('add').onsubmit=e=>{e.preventDefault();const n=nm.value.trim();if(!n){nm.focus();return}
+  S.people.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n.slice(0,80),role:S.newRole});saveRoster();render();document.getElementById('nm').focus()};
+ app.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{S.newRole=b.dataset.role;app.querySelectorAll('[data-role]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ app.querySelectorAll('[data-cyc]').forEach(b=>b.onclick=()=>{const p=S.people.find(x=>x.id===b.dataset.cyc);p.role=ROLES[(ROLES.indexOf(p.role)+1)%ROLES.length];saveRoster();render()});
+ app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const p=S.people.find(x=>x.id===b.dataset.play);const qi=DECK.findIndex(q=>!has(p,q));S.qi=qi<0?0:qi;go('play')});
+ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;if(S.confirm!==id){S.confirm=id;render();return}
+  S.confirm=null;S.people=S.people.filter(p=>p.id!==id);delete S.ans[id];saveRoster();if(db)db.doc('answers/'+id).delete().catch(()=>{});cache();render()});
+ const st=document.getElementById('start');if(st)st.onclick=()=>{jump();go('play')};
+}
+function has(p,q){const v=(S.ans[p.id]||{})[q.id];return v!==undefined&&v!==''}
+function done(q){return S.people.filter(p=>has(p,q)).length}
+function firstOpen(){if(!S.people.some(p=>answered(p.id)))return -1;const i=DECK.findIndex(q=>done(q)<S.people.length);return i<0?DECK.length:i}
+function jump(){S.qi=firstOpen()}
+function setAnsFor(pid,id,v){const a=S.ans[pid]||(S.ans[pid]={});if(v===''||v===null||v===undefined)delete a[id];else a[id]=v;saveAns(pid);
+ const r=app.querySelector(`.prow[data-pid="${pid}"]`);if(r)r.classList.toggle('got',a[id]!==undefined);const c=document.getElementById('cnt');if(c&&S.qi>=0&&S.qi<DECK.length)c.textContent=done(DECK[S.qi])+' of '+S.people.length+' answered'}
+const MIC='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>';
+function row(q,p){const v=(S.ans[p.id]||{})[q.id],id=esc(p.id),nm=`<span class="pname">${esc(p.name)}</span>`;
+ if(q.t==='rate'){const set=typeof v==='number';return `<div class="prow ${set?'got':''}" data-pid="${id}">${nm}<div class="mtrack" data-pid="${id}"><div class="mrail"></div><div class="mpuck ${set?'':'unset'}" role="slider" tabindex="0" aria-label="${esc(p.name)}, 1 to 100" aria-valuemin="1" aria-valuemax="100" aria-valuenow="${set?v:50}" style="left:${set?(v-1)/99*100:50}%">${set?v:'?'}</div></div></div>`}
+ if(q.t==='choice')return `<div class="prow ${v?'got':''}" data-pid="${id}">${nm}<select class="fld" data-pid="${id}" aria-label="${esc(p.name)}"><option value="">Pick one…</option>${q.o.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+ return `<div class="prow ${has(p,q)?'got':''}" data-pid="${id}">${nm}<div class="fwrap"><input class="fld" data-pid="${id}" type="${q.t==='num'?'number':'text'}" ${q.t==='num'?'inputmode="numeric"':''} aria-label="${esc(p.name)}" placeholder="${q.ph?esc(q.ph):''}" value="${esc(v)}">${dict?`<button class="mmic" data-pid="${id}" aria-label="Say it for ${esc(p.name)}">${MIC}</button>`:''}</div></div>`}
+function play(){
+ const P=S.people;
+ if(!P.length){app.innerHTML=`<div class="panel" style="max-width:560px;margin:auto"><h2 class="bang" style="font-size:34px;margin:0">Add the bridesmaids first</h2><p>Put in the names, then come back for the interview.</p><button class="btn red" id="g">Go to the squad</button></div>`;document.getElementById('g').onclick=()=>go('squad');return}
+ const tot=DECK.length*P.length,all=P.reduce((s,p)=>s+answered(p.id),0),pct=Math.round(all/tot*100);
+ const prog=`<div class="prog"><i style="width:${pct}%"></i></div>`;
+ if(S.qi<0){
+  app.innerHTML=`<div class="deal">${prog}<article class="qcard anim"><div class="burst" style="padding:28px 0 30px"><span class="lab">Ricki's interview</span>
+  <p class="lead">Alright Ricki…</p><h2 style="font-size:clamp(38px,7vw,64px)">Tell me about your bridesmaids.</h2>
+  <p style="margin:0 22px;font-size:17px">${DECK.length} questions. Each one shows all ${P.length} girls at once – type, tap the mic, or drag. Skip anything you're not sure about.</p></div>
+  <div class="body"><div class="row" style="margin-bottom:18px">${P.map(x=>`<span class="chip" style="display:inline-flex;align-items:center">${esc(x.name)}</span>`).join('')}</div>
+  <div class="row" style="justify-content:space-between">${voiceBtn()}<button class="btn red" id="next" style="min-height:56px;font-size:19px">Let's go</button></div></div></article></div>`;
+  bindVoice();document.getElementById('next').onclick=()=>step(1);speakCard('Alright Ricki. Tell me about your bridesmaids.');return}
+ if(S.qi>=DECK.length){
+  app.innerHTML=`<div class="deal">${prog}<div class="panel done anim"><p class="muted">All ${DECK.length} questions done</p><h2>That's a wrap, Ricki!</h2>
+  <p>Every bridesmaid now has a card.${all<tot?` (${tot-all} answers skipped – go back any time.)`:''}</p>
+  <div class="row" style="justify-content:center"><button class="btn ghost" id="rev">Review answers</button><button class="btn blue" id="all">See the cards</button></div></div></div>`;
+  document.getElementById('rev').onclick=()=>{S.qi=0;render()};document.getElementById('all').onclick=()=>go('cards');speakCard("That's a wrap, Ricki! Thank you.");return}
+ const q=DECK[S.qi],lead=LEADS[S.qi%LEADS.length];
+ app.innerHTML=`<div class="deal"><div class="row" style="justify-content:space-between"><span class="bang" style="font-size:24px">Question ${S.qi+1} of ${DECK.length} · ${esc(q.sec)}</span>${voiceBtn()}</div>${prog}
+ <article class="qcard anim"><div class="burst"><span class="lab">${q.opt?'Optional – skip if nothing comes to mind':'Tell me about each of them'}</span><span class="num" id="cnt">${done(q)} of ${P.length} answered</span>
+ <p class="lead">${esc(lead)}</p><h2>${esc(q.q)}</h2>${q.t==='rate'?`<p class="muted" style="margin:0 22px 6px;color:#3a3020;font-weight:600">Drag each puck · 1 = no chance, 100 = guaranteed${q.st&&q.st!=='Bonus'?' · builds '+esc(q.st):''}</p>`:''}${q.hint?`<p style="margin:0 22px;font-size:15px">${esc(q.hint)}</p>`:''}</div>
+ <div class="body rows">${P.map(p=>row(q,p)).join('')}<div class="live" id="live"></div></div></article>
+ <div class="nav"><button class="btn ghost" id="back">Back</button><button class="btn red" id="next">${S.qi<DECK.length-1?'Next question':'Finish'}</button></div></div>`;
+ bindVoice();speakCard(lead.replace('…',',')+' '+q.q);
+ document.getElementById('back').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
+ const flds=[...app.querySelectorAll('.fld')];
+ flds.forEach((el,i)=>{const pid=el.dataset.pid;
+  const val=()=>q.t==='num'?(el.value===''?'':Number(el.value)):el.value.slice(0,q.t==='choice'?40:300);
+  el.addEventListener(q.t==='choice'?'change':'input',()=>setAnsFor(pid,q.id,val()));
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(flds[i+1])flds[i+1].focus();else step(1)}})});
+ app.querySelectorAll('.mmic').forEach(b=>b.onclick=()=>{const inp=app.querySelector(`.fld[data-pid="${b.dataset.pid}"]`);toggleMic(q,inp,b)});
+ app.querySelectorAll('.mtrack').forEach(trk=>bindMini(q,trk));
+}
+function step(d){if(listening)stopMic();S.qi=Math.max(-1,Math.min(DECK.length,S.qi+d));render();window.scrollTo(0,0)}
+function verdict(v){return v>=100?'Guaranteed!':v>=81?'Oh, absolutely':v>=61?'Pretty likely':v>=41?'Could go either way':v>=21?'Probably not':'Not a chance'}
+function bindMini(q,trk){const pk=trk.querySelector('.mpuck'),pid=trk.dataset.pid;
+ const set=v=>{v=Math.max(1,Math.min(100,Math.round(v)));pk.style.left=(v-1)/99*100+'%';pk.textContent=v;pk.classList.remove('unset');pk.setAttribute('aria-valuenow',v);setAnsFor(pid,q.id,v)};
+ const at=e=>{const r=trk.getBoundingClientRect();return 1+(e.clientX-r.left)/r.width*99};let drag=false;
+ trk.addEventListener('pointerdown',e=>{drag=true;trk.setPointerCapture(e.pointerId);pk.classList.add('drag');set(at(e));e.preventDefault()});
+ trk.addEventListener('pointermove',e=>{if(drag)set(at(e))});
+ const end=()=>{drag=false;pk.classList.remove('drag')};trk.addEventListener('pointerup',end);trk.addEventListener('pointercancel',end);
+ pk.addEventListener('keydown',e=>{const c=Number(pk.getAttribute('aria-valuenow'));const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key];if(k){set(c+k);e.preventDefault()}})}
+/* ---------- interviewer voice ---------- */
+let tts=null,voiceOn=true,acted=false;try{voiceOn=localStorage.getItem('wpf-voice')!=='off'}catch(e){}
+document.addEventListener('pointerdown',()=>{acted=true},{capture:true});document.addEventListener('keydown',()=>{acted=true},{capture:true});
+const SPK='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+function voiceBtn(){return tts?`<button class="mini voice" id="vbtn" aria-pressed="${voiceOn}">${SPK}<span>Interviewer voice ${voiceOn?'on':'off'}</span></button>`:''}
+function bindVoice(){const b=document.getElementById('vbtn');if(b)b.onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem('wpf-voice',voiceOn?'on':'off')}catch(e){}
+ if(!voiceOn){try{tts.stop()}catch(e){}}b.setAttribute('aria-pressed',voiceOn);b.querySelector('span').textContent='Interviewer voice '+(voiceOn?'on':'off');if(voiceOn)speakCard(lastLine,true)}}
+let lastLine='';
+function speakCard(t,force){lastLine=t;if(!tts||!voiceOn||(!acted&&!force)||listening)return;
+ Promise.resolve(tts.speak(t,{voice:'airy'})).catch(e=>{if(e&&e.code==='not_granted'){tts=null;render()}})}
+/* ---------- voice ---------- */
+let micT=null;
+function toggleMic(q,inp,btn,inp2){if(listening){stopMic();return}
+ micT={q,inp,btn,inp2};const pr=dict.start();if(tts){try{tts.stop()}catch(e){}}listening=true;btn.classList.add('on');btn.setAttribute('aria-label','Stop recording');
+ Promise.resolve(pr).catch(err=>{listening=false;btn.classList.remove('on');const c=err&&(err.code||err.message);
+  toast(c==='not_granted'?'Mic is off – type the answer instead':'Mic didn’t start – tap to try again');if(c==='not_granted'){dict=null;render()}})}
+async function stopMic(){listening=false;if(micT&&micT.btn){micT.btn.classList.remove('on')}try{await dict.stop()}catch(e){}}
+function onFinal(t){if(!micT||!t)return;const {q,inp}=micT;const setAns=(id,v)=>setAnsFor(inp.dataset.pid,id,v);const live=document.getElementById('live');if(live)live.textContent='';
+ if(!document.body.contains(inp))return;
+ if(q.t==='sig'){const m=t.replace(/,/g,'').match(/\d+(\.\d+)?/);if(m){inp.value=m[0];setAns(q.id,Number(m[0]))}
+  const rest=t.replace(m?m[0]:'','').replace(/^\s*(of|and)?\s*/i,'').trim();if(rest&&micT.inp2){micT.inp2.value=rest;setAns('B11',rest.slice(0,80))}}
+ else if(q.t==='num'){const m=t.replace(/,/g,'').match(/\d+(\.\d+)?/);if(m){inp.value=m[0];setAns(q.id,Number(m[0]))}else toast('Say it as a number, e.g. "twelve"')}
+ else{inp.value=(inp.value.trim()?inp.value.trim()+' ':'')+t.trim();setAns(q.id,inp.value.slice(0,600))}}
+/* ---------- cards ---------- */
+function trump(p){const a=S.ans[p.id]||{},st=stats(p.id),ti=topIdx(st);const nick=a.A3||p.name.split(' ')[0];
+ const desc=[a.A4&&a.A5!==undefined?`${a.A4}, ${a.A5} years strong.`:a.A4?a.A4+'.':'',a.B1?'Known for: '+a.B1+'.':'',a.B2?'Superpower: '+a.B2+'.':'',a.B3?'Kryptonite: '+a.B3+'.':''].filter(Boolean).join(' ');
+ const sig=a.B10!==undefined&&a.B10!==''?`${a.B10} ${String(a.B11||'').toUpperCase()}`:'';
+ return `<div class="trump"><div class="in"><div class="is">${esc(nick)} is…</div><div class="pic">${esc(initials(p.name))}</div>
+ <div class="ttl">${esc(ti<0?p.name:STATS[ti][1])}<small>${esc(p.name)} · ${esc(p.role)}${a.B5?' · '+esc(a.B5):''}</small></div>
+ ${sig?`<div class="is" style="background:#fff;font-family:Bangers;font-weight:400;font-size:20px;letter-spacing:.04em">${esc(sig)}</div>`:''}
+ ${desc?`<div class="desc">${esc(desc)}</div>`:''}
+ ${STATS.map(([n],i)=>`<div class="st ${i===ti?'top':''}"><span>${n} …</span><b>${st[i]??'–'}</b></div>`).join('')}</div></div>`}
+const COLS=['A1','A2','A3','A4','A5','A6','B1','B2','B3','B4','B5','B6','B7','B8','B9','B10','B11',...Array.from({length:21},(_,i)=>'C'+(i+1)),'X1','X2'];
+function rowFor(p){const a=S.ans[p.id]||{};return COLS.map(c=>c==='A1'?p.name:c==='A2'?p.role:(a[c]??''))}
+function cards(){
+ if(!S.people.length){app.innerHTML=`<div class="panel" style="max-width:560px;margin:auto"><h2 class="bang" style="font-size:34px;margin:0">No cards yet</h2><p>Add the squad and run the interview – the cards build themselves.</p><button class="btn red" id="g">Go to the squad</button></div>`;document.getElementById('g').onclick=()=>go('squad');return}
+ const leaders=STATS.map(([n],i)=>{let best=null,bv=-1;S.people.forEach(p=>{const v=stats(p.id)[i];if(v!==null&&v>bv){bv=v;best=p}});return best?`${n}: ${best.name.split(' ')[0]} (${bv})`:null}).filter(Boolean);
+ app.innerHTML=`<section class="panel" style="margin-bottom:28px"><h2 class="bang" style="font-size:34px;margin:0 0 4px">The deck</h2>
+ <p style="margin:0 0 12px">Each stat is the average of Ricki's three 1–100 ratings. The title comes from their highest stat.</p>
+ ${leaders.length?`<p class="muted" style="margin:0 0 14px">Stat leaders – ${esc(leaders.join(' · '))}</p>`:''}
+ <div class="row"><button class="btn blue" id="copy">Copy rows for the spreadsheet</button>${dl?'<button class="btn ghost" id="csv">Download CSV</button>':''}</div>
+ <p class="muted" style="margin:10px 0 0">Copy pastes straight into the Answers tab of your card-builder sheet, starting at cell A2.</p></section>
+ <div class="grid">${S.people.map(trump).join('')}</div>`;
+ document.getElementById('copy').onclick=()=>{const t=S.people.map(p=>rowFor(p).map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+  navigator.clipboard.writeText(t).then(()=>toast('Copied – paste into Answers!A2'),()=>toast('Copy was blocked by the browser'))};
+ const c=document.getElementById('csv');if(c)c.onclick=()=>{const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
+  const hdr=COLS.map(id=>id+' '+Q.find(x=>x.id===id).s);const csv=[hdr,...S.people.map(rowFor)].map(r=>r.map(q).join(',')).join('\n');
+  dl.save({filename:'wedding-party-answers.csv',data:csv}).then(()=>toast('Saved'),()=>toast('Download cancelled'))};
+}
+render();
+/* ---------- capabilities ---------- */
+if(window.claude&&claude.use){
+ claude.use('dictation').then(d=>{if(!d)return;dict=d;
+  d.onPartial(({text})=>{const l=document.getElementById('live');if(l&&listening)l.textContent=text});
+  d.onFinal(({text})=>onFinal(text));
+  d.onState(({state})=>{if(state!=='listening'&&listening){listening=false;if(micT&&micT.btn)micT.btn.classList.remove('on')}});
+  if(S.view==='play')render()}).catch(()=>{});
+ claude.use('tts').then(t=>{if(!t)return;tts=t;if(S.view==='play'&&!listening)render()}).catch(()=>{});
+ claude.use('downloads').then(d=>{dl=d;if(d&&S.view==='cards')render()}).catch(()=>{});
+ claude.use('db').then(async d=>{if(!d)return;db=d;
+  const timer=setTimeout(()=>toast('Couldn’t reach saved answers yet – using this device'),10000);
+  try{const r=await d.doc('game/roster').get();const as=await d.collection('answers').get();clearTimeout(timer);
+   if(r.exists&&Array.isArray(r.data().people)){S.people=r.data().people.filter(p=>p&&typeof p.name==='string').map(p=>({id:String(p.id),name:String(p.name),role:String(p.role||'Bridesmaid')}));onlyB()}
+   else if(S.people.length)saveRoster();
+   as.docs.forEach(x=>{const b=x.data();if(b&&b.a&&typeof b.a==='object')S.ans[x.id]=Object.assign({},b.a)});
+   cache();if(!listening)render()}catch(e){clearTimeout(timer)}}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
