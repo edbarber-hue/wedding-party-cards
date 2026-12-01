@@ -19,7 +19,7 @@ Top Trumps–style cards for the wedding party. Ricki answers a short interview 
 ## How it works for Ricki
 
 - **Voice answers:** tap the red mic next to a name and talk. Uses the browser's own speech recognition – Chrome, Edge and Safari (including iPhone); not Firefox. The browser sends the audio to Google or Apple to turn it into text.
-- **Interviewer voice:** each question is read out with the phone's built-in voice. She can turn it off.
+- **Interviewer voice:** each question is read out by a natural-sounding recorded voice (`public/voice/`, made with the open-source Kokoro text-to-speech model, voice `af_heart`). She can turn it off. If a clip fails to play, the phone's built-in voice reads it instead.
 - **Saving:** answers save automatically on her phone or laptop as she goes, so she can stop and come back on the same device and browser.
 - **Exporting:** the red **Send answers** tab (also on the last screen and the cards tab) has one big **Send my answers** button. On a phone it opens the share menu so she can send the file by Messenger, Viber, WhatsApp or email. There's also **Download the file** and **Copy as text**. She can send halfway and again at the end.
 - **The file** is a CSV with one row per bridesmaid, in the same column order as the card-builder spreadsheet's Answers tab.

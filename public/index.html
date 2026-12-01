@@ -182,13 +182,13 @@ const DECK=[
 {id:'B1',sec:'Character File',q:'What is she known for in the friend group?',t:'text'},
 {id:'B2',sec:'Character File',q:"What's her superpower – the thing she does better than anyone?",t:'text'},
 {id:'B3',sec:'Character File',q:"What's her kryptonite – her one weakness?",t:'text'},
-{id:'B4',sec:'Character File',q:'Her signature move, catchphrase or the thing she always says?',t:'text',opt:1},
+{id:'B4',sec:'Character File',q:"What's her signature move, catchphrase, or the thing she always says?",t:'text',opt:1},
 {id:'B5',sec:'Character File',q:"Your friend group pulls off a heist. What's her role?",t:'choice',o:['Mastermind','Getaway Driver','Smooth Talker','Muscle','Hacker','Inside Man','Wildcard']},
 {id:'B6',sec:'Character File',q:"What's her spirit animal?",t:'text',opt:1},
 {id:'B8',sec:'Character File',q:"What's her go-to drink or food order?",t:'text',opt:1},
-{id:'B9',sec:'Character File',q:'Her most legendary story, in one sentence?',t:'text',opt:1},
+{id:'B9',sec:'Character File',q:'Tell me her most legendary story, in one sentence.',t:'text',opt:1},
 {id:'B10',sec:'Character File',q:'Give me a fun real number about her.',hint:'Like Griffey’s "630 home runs" – countries visited, times late, coffees a day… Just the number here.',t:'num',ph:'e.g. 47'},
-{id:'B11',sec:'Character File',q:'And what does that number count?',t:'text',ph:'e.g. group chats named'},
+{id:'B11',sec:'Character File',q:'What does that number count?',t:'text',ph:'e.g. group chats named'},
 ...Q.filter(x=>x.id[0]==='C').map(x=>({id:x.id,sec:x.st==='Bonus'?'Bonus round':'1 to 100 · '+x.st,st:x.st,q:x.q.replace(/\{n\}'s/g,'her').replace(/\{n\}/g,'she').replace(/\{he\}/g,'she').replace(/\{him\}/g,'her').replace(/\{his\}/g,'her').replace(/^How likely is she/,'How likely is she').replace(/\{n\}'s/g,'her'),t:'rate'})),
 {id:'X1',sec:'Open mic',q:'Anything funny I should know about her?',t:'text',opt:1},
 {id:'X2',sec:'Open mic',q:'Anything else you want on her card?',t:'text',opt:1}];
@@ -263,19 +263,19 @@ function play(){
   <p style="margin:0 22px;font-size:17px">${DECK.length} questions. Each one shows all ${P.length} girls at once – type, tap the mic, or drag. Skip anything you're not sure about.</p></div>
   <div class="body"><div class="row" style="margin-bottom:18px">${P.map(x=>`<span class="chip" style="display:inline-flex;align-items:center">${esc(x.name)}</span>`).join('')}</div>
   <div class="row" style="justify-content:space-between">${voiceBtn()}<button class="btn red" id="next" style="min-height:56px;font-size:19px">Let's go</button></div></div></article></div>`;
-  bindVoice();document.getElementById('next').onclick=()=>step(1);speakCard('Alright Ricki. Tell me about your bridesmaids.');return}
+  bindVoice();document.getElementById('next').onclick=()=>step(1);speakCard('Alright Ricki. Tell me about your bridesmaids.',false,'intro');return}
  if(S.qi>=DECK.length){
   app.innerHTML=`<div class="deal">${prog}<div class="panel done anim"><p class="muted">All ${DECK.length} questions done</p><h2>That's a wrap, Ricki!</h2>
   <p>Every bridesmaid now has a card.${all<tot?` (${tot-all} answers skipped – go back any time.)`:''}</p>
   <div class="row" style="justify-content:center"><button class="btn ghost" id="rev">Review answers</button><button class="btn blue" id="all">See the cards</button><button class="btn red" id="snd">Send my answers</button></div></div></div>`;document.getElementById('snd').onclick=()=>go('send');
-  document.getElementById('rev').onclick=()=>{S.qi=0;render()};document.getElementById('all').onclick=()=>go('cards');speakCard("That's a wrap, Ricki! Thank you.");return}
+  document.getElementById('rev').onclick=()=>{S.qi=0;render()};document.getElementById('all').onclick=()=>go('cards');speakCard("That's a wrap, Ricki! Thank you.",false,'wrap');return}
  const q=DECK[S.qi],lead=LEADS[S.qi%LEADS.length];
  app.innerHTML=`<div class="deal"><div class="row" style="justify-content:space-between"><span class="bang" style="font-size:24px">Question ${S.qi+1} of ${DECK.length} · ${esc(q.sec)}</span>${voiceBtn()}</div>${prog}
  <article class="qcard anim"><div class="burst"><span class="lab">${q.opt?'Optional – skip if nothing comes to mind':'Tell me about each of them'}</span><span class="num" id="cnt">${done(q)} of ${P.length} answered</span>
  <p class="lead">${esc(lead)}</p><h2>${esc(q.q)}</h2>${q.t==='rate'?`<p class="muted" style="margin:0 22px 6px;color:#3a3020;font-weight:600">Drag each puck · 1 = no chance, 100 = guaranteed${q.st&&q.st!=='Bonus'?' · builds '+esc(q.st):''}</p>`:''}${q.hint?`<p style="margin:0 22px;font-size:15px">${esc(q.hint)}</p>`:''}</div>
  <div class="body rows">${P.map(p=>row(q,p)).join('')}<div class="live" id="live"></div></div></article>
  <div class="nav"><button class="btn ghost" id="back">Back</button><button class="btn red" id="next">${S.qi<DECK.length-1?'Next question':'Finish'}</button></div></div>`;
- bindVoice();speakCard(lead.replace('…',',')+' '+q.q);
+ bindVoice();speakCard(lead.replace('…',',')+' '+q.q,false,'q'+String(S.qi+1).padStart(2,'0'));
  document.getElementById('back').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
  const flds=[...app.querySelectorAll('.fld')];
  flds.forEach((el,i)=>{const pid=el.dataset.pid;
@@ -298,16 +298,18 @@ function bindMini(q,trk){const pk=trk.querySelector('.mpuck'),pid=trk.dataset.pi
 let tts=null,voiceOn=true,acted=false;try{voiceOn=localStorage.getItem('wpf-voice')!=='off'}catch(e){}
 document.addEventListener('pointerdown',()=>{acted=true},{capture:true});document.addEventListener('keydown',()=>{acted=true},{capture:true});
 const SPK='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
-function voiceBtn(){return tts?`<button class="mini voice" id="vbtn" aria-pressed="${voiceOn}">${SPK}<span>Interviewer voice ${voiceOn?'on':'off'}</span></button>`:''}
+function voiceBtn(){return true?`<button class="mini voice" id="vbtn" aria-pressed="${voiceOn}">${SPK}<span>Interviewer voice ${voiceOn?'on':'off'}</span></button>`:''}
 function bindVoice(){const b=document.getElementById('vbtn');if(b)b.onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem('wpf-voice',voiceOn?'on':'off')}catch(e){}
- if(!voiceOn){try{tts.stop()}catch(e){}}b.setAttribute('aria-pressed',voiceOn);b.querySelector('span').textContent='Interviewer voice '+(voiceOn?'on':'off');if(voiceOn)speakCard(lastLine,true)}}
-let lastLine='';
-function speakCard(t,force){lastLine=t;if(!tts||!voiceOn||(!acted&&!force)||listening)return;
+ if(!voiceOn){try{if(tts)tts.stop()}catch(e){}player.pause()}b.setAttribute('aria-pressed',voiceOn);b.querySelector('span').textContent='Interviewer voice '+(voiceOn?'on':'off');if(voiceOn)speakCard(lastLine,true)}}
+let lastLine='',lastKey=null;const player=new Audio();player.preload='auto';
+function speakCard(t,force,key){lastLine=t;if(key!==undefined)lastKey=key||null;if(!voiceOn||(!acted&&!force)||listening)return;
+ if(lastKey){try{if(tts)tts.stop()}catch(e){}player.pause();player.src='voice/'+lastKey+'.mp3';player.currentTime=0;const pr=player.play();if(pr)pr.catch(()=>{if(tts)tts.speak(t).catch(()=>{})});return}
+ if(!tts)return;
  Promise.resolve(tts.speak(t,{voice:'airy'})).catch(e=>{if(e&&e.code==='not_granted'){tts=null;render()}})}
 /* ---------- voice ---------- */
 let micT=null;
 function toggleMic(q,inp,btn,inp2){if(listening){stopMic();return}
- micT={q,inp,btn,inp2};const pr=dict.start();if(tts){try{tts.stop()}catch(e){}}listening=true;btn.classList.add('on');btn.setAttribute('aria-label','Stop recording');
+ micT={q,inp,btn,inp2};const pr=dict.start();if(tts){try{tts.stop()}catch(e){}}player.pause();listening=true;btn.classList.add('on');btn.setAttribute('aria-label','Stop recording');
  Promise.resolve(pr).catch(err=>{listening=false;btn.classList.remove('on');const c=err&&(err.code||err.message);
   toast(c==='not_granted'?'Mic is off – type the answer instead':'Mic didn’t start – tap to try again');if(c==='not_granted'){dict=null;render()}})}
 async function stopMic(){listening=false;if(micT&&micT.btn){micT.btn.classList.remove('on')}try{await dict.stop()}catch(e){}}
