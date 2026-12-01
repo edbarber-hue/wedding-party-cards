@@ -28,6 +28,7 @@ button{cursor:pointer}
 .tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 .tab{min-height:44px;padding:0 16px;border:3px solid #000;border-radius:10px;background:#fff;color:#000;font-weight:800;box-shadow:3px 3px 0 #000}
 .tab[aria-current=true]{background:var(--yel)}
+.tab.send{background:var(--red);color:#fff}.tab.send[aria-current=true]{background:var(--yel);color:#000}
 main{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 60px}
 .panel{background:var(--card);color:var(--cardink);border:4px solid var(--line);border-radius:22px;box-shadow:8px 8px 0 #000;padding:clamp(18px,3vw,32px)}
 .btn{min-height:48px;padding:0 20px;border:3px solid #000;border-radius:12px;background:var(--yel);color:#000;font-weight:800;box-shadow:4px 4px 0 #000;transition:transform .08s}
@@ -123,6 +124,7 @@ textarea{min-height:84px;resize:vertical}
     <button class="tab" data-v="squad">1 · The squad</button>
     <button class="tab" data-v="play">2 · Interview</button>
     <button class="tab" data-v="cards">3 · The cards</button>
+    <button class="tab send" data-v="send">Send answers</button>
   </nav>
 </header>
 <main id="app"><p class="bang" style="font-size:28px">Shuffling the deck…</p></main>
@@ -201,6 +203,7 @@ let db=null,dict=null,dl=null,listening=false;
 const LS='wpf-v1';
 function cache(){try{localStorage.setItem(LS,JSON.stringify({people:S.people,ans:S.ans}))}catch(e){}}
 try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c){S.people=c.people||[];S.ans=c.ans||{};onlyB()}}catch(e){}
+if(!S.people.length)S.people=['Bea Barleta','Borah Milla','Joy Senados','Sarah Faith Dela Peña','Bea De Vera','Gabby Cruz','Juzmine Encinas','Laetitia Lingao','Mika Awid','Doni Manipor'].map((n,i)=>({id:'b'+String(i+1).padStart(2,'0'),name:n,role:'Bridesmaid'}));
 const queue={};
 function save(path,dataFn){cache();if(!db)return;const q=queue[path]||(queue[path]={busy:false,again:false,t:0});
  clearTimeout(q.t);q.t=setTimeout(run,600);
@@ -218,7 +221,7 @@ const initials=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperC
 function go(v){S.view=v;if(v==='play'&&S.qi<0&&S.people.some(p=>answered(p.id)))jump();if(listening)stopMic();render();window.scrollTo(0,0)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.v));
 function render(){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.v===S.view));
- if(S.view==='squad')squad();else if(S.view==='play')play();else cards()}
+ if(S.view==='squad')squad();else if(S.view==='play')play();else if(S.view==='send')send();else cards()}
 function squad(){
  const list=S.people.length?`<ul class="people">${S.people.map(p=>`<li><span class="badge">${esc(initials(p.name))}</span><span class="nm">${esc(p.name)}<br><span class="rl"><button class="rolebtn" data-cyc="${esc(p.id)}" title="Tap to change role">${esc(p.role)} ▾</button> · ${answered(p.id)}/${DECK.length} answered</span></span>
  <button class="mini" data-play="${esc(p.id)}">Answer</button><button class="mini" data-del="${esc(p.id)}">${S.confirm===p.id?'Sure?':'Remove'}</button></li>`).join('')}</ul>`:`<div class="empty">No one in the squad yet.<br>Add the bridesmaids on the left.</div>`;
@@ -264,7 +267,7 @@ function play(){
  if(S.qi>=DECK.length){
   app.innerHTML=`<div class="deal">${prog}<div class="panel done anim"><p class="muted">All ${DECK.length} questions done</p><h2>That's a wrap, Ricki!</h2>
   <p>Every bridesmaid now has a card.${all<tot?` (${tot-all} answers skipped – go back any time.)`:''}</p>
-  <div class="row" style="justify-content:center"><button class="btn ghost" id="rev">Review answers</button><button class="btn blue" id="all">See the cards</button></div></div></div>`;
+  <div class="row" style="justify-content:center"><button class="btn ghost" id="rev">Review answers</button><button class="btn blue" id="all">See the cards</button><button class="btn red" id="snd">Send my answers</button></div></div></div>`;document.getElementById('snd').onclick=()=>go('send');
   document.getElementById('rev').onclick=()=>{S.qi=0;render()};document.getElementById('all').onclick=()=>go('cards');speakCard("That's a wrap, Ricki! Thank you.");return}
  const q=DECK[S.qi],lead=LEADS[S.qi%LEADS.length];
  app.innerHTML=`<div class="deal"><div class="row" style="justify-content:space-between"><span class="bang" style="font-size:24px">Question ${S.qi+1} of ${DECK.length} · ${esc(q.sec)}</span>${voiceBtn()}</div>${prog}
@@ -331,33 +334,45 @@ function cards(){
  app.innerHTML=`<section class="panel" style="margin-bottom:28px"><h2 class="bang" style="font-size:34px;margin:0 0 4px">The deck</h2>
  <p style="margin:0 0 12px">Each stat is the average of Ricki's three 1–100 ratings. The title comes from their highest stat.</p>
  ${leaders.length?`<p class="muted" style="margin:0 0 14px">Stat leaders – ${esc(leaders.join(' · '))}</p>`:''}
- <div class="row"><button class="btn blue" id="copy">Copy rows for the spreadsheet</button>${dl?'<button class="btn ghost" id="csv">Download CSV</button>':''}</div>
- <p class="muted" style="margin:10px 0 0">Copy pastes straight into the Answers tab of your card-builder sheet, starting at cell A2.</p></section>
+ <div class="row"><button class="btn red" id="snd">Send my answers</button></div></section>
  <div class="grid">${S.people.map(trump).join('')}</div>`;
- document.getElementById('copy').onclick=()=>{const t=S.people.map(p=>rowFor(p).map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
-  navigator.clipboard.writeText(t).then(()=>toast('Copied – paste into Answers!A2'),()=>toast('Copy was blocked by the browser'))};
- const c=document.getElementById('csv');if(c)c.onclick=()=>{const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
-  const hdr=COLS.map(id=>id+' '+Q.find(x=>x.id===id).s);const csv=[hdr,...S.people.map(rowFor)].map(r=>r.map(q).join(',')).join('\n');
-  dl.save({filename:'wedding-party-answers.csv',data:csv}).then(()=>toast('Saved'),()=>toast('Download cancelled'))};
+ document.getElementById('snd').onclick=()=>go('send');
 }
+/* ---------- browser voice + export (Render version) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){let r=null,cbP=()=>{},cbF=()=>{},cbS=()=>{},lang='en-PH';
+ dict={onPartial:f=>{cbP=f},onFinal:f=>{cbF=f},onState:f=>{cbS=f},
+  start(){return new Promise((res,rej)=>{try{r=new SR();r.lang=lang;r.interimResults=true;r.continuous=true;
+   r.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)cbF({text:t});else interim+=t}cbP({text:interim})};
+   r.onerror=e=>{if(e.error==='language-not-supported'){lang='en-US';rej({code:'retry'})}else if(e.error==='not-allowed'||e.error==='service-not-allowed')rej({code:'not_granted'});else if(e.error!=='no-speech'&&e.error!=='aborted')rej({code:e.error})};
+   r.onstart=()=>{cbS({state:'listening'});res()};r.onend=()=>cbS({state:'idle',reason:'stopped'});r.start()}catch(err){rej({code:'failed'})}})},
+  stop(){return new Promise(res=>{if(!r)return res();const rr=r;rr.onend=()=>{cbS({state:'idle'});res()};try{rr.stop()}catch(e){res()}})}};
+ dict.onPartial(({text})=>{const l=document.getElementById('live');if(l&&listening)l.textContent=text});
+ dict.onFinal(({text})=>onFinal(text));
+ dict.onState(({state})=>{if(state!=='listening'&&listening){listening=false;if(micT&&micT.btn)micT.btn.classList.remove('on')}});}
+if('speechSynthesis' in window){
+ const pick=()=>{const vs=speechSynthesis.getVoices();return vs.find(v=>/^en/i.test(v.lang)&&/Samantha|Google UK English Female|Google US English|Karen|Moira|Serena|Tessa|Female/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))};
+ tts={speak(t){return new Promise((res,rej)=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=pick();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=1.02;u.onend=()=>res();u.onerror=e=>rej({code:e.error});speechSynthesis.speak(u)})},stop(){speechSynthesis.cancel()}};}
+function csvText(){const q=x=>'"'+String(x).replace(/"/g,'""')+'"';const hdr=COLS.map(id=>{const d=DECK.find(x=>x.id===id);return id+' '+(d?d.q:Q.find(x=>x.id===id).s)});return [hdr,...S.people.map(rowFor)].map(r=>r.map(q).join(',')).join('\n')}
+function tsvText(){return S.people.map(p=>rowFor(p).map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')).join('\n')}
+const fname=()=>'ricki-answers-'+new Date().toISOString().slice(0,10)+'.csv';
+function downloadAns(){const u=URL.createObjectURL(new Blob([csvText()],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('Downloaded – check your Downloads')}
+async function shareAns(){const csv=csvText();let file=null;try{file=new File([csv],fname(),{type:'text/csv'})}catch(e){}
+ try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Ricki's answers"});toast('Sent!');return}
+  if(navigator.share){await navigator.share({title:"Ricki's answers",text:csv});toast('Sent!');return}}catch(e){if(e&&e.name==='AbortError')return}
+ downloadAns()}
+function copyAns(){navigator.clipboard.writeText(tsvText()).then(()=>toast('Copied – paste it in a message'),()=>toast('Copy blocked – use Download'))}
+function send(){const tot=DECK.length*S.people.length,all=S.people.reduce((s,p)=>s+answered(p.id),0);
+ app.innerHTML=`<div class="deal"><div class="panel done anim"><p class="muted">${all} of ${tot} answers so far</p><h2>Send your answers</h2>
+ <p style="max-width:460px;margin:0 auto 18px">One tap sends everything as a single file. You can send it any time – even halfway – and send again later. Your answers also stay saved on this device.</p>
+ <div style="display:grid;gap:12px;max-width:380px;margin:0 auto">
+ <button class="btn red" id="shr" style="min-height:64px;font-size:20px">Send my answers</button>
+ <button class="btn ghost" id="dwn">Download the file</button>
+ <button class="btn ghost" id="cpy">Copy as text</button></div>
+ <p class="muted" style="margin-top:16px">"Send" opens your phone's share menu – pick Messenger, Viber, WhatsApp or email.</p></div></div>`;
+ document.getElementById('shr').onclick=shareAns;document.getElementById('dwn').onclick=downloadAns;document.getElementById('cpy').onclick=copyAns}
 render();
-/* ---------- capabilities ---------- */
-if(window.claude&&claude.use){
- claude.use('dictation').then(d=>{if(!d)return;dict=d;
-  d.onPartial(({text})=>{const l=document.getElementById('live');if(l&&listening)l.textContent=text});
-  d.onFinal(({text})=>onFinal(text));
-  d.onState(({state})=>{if(state!=='listening'&&listening){listening=false;if(micT&&micT.btn)micT.btn.classList.remove('on')}});
-  if(S.view==='play')render()}).catch(()=>{});
- claude.use('tts').then(t=>{if(!t)return;tts=t;if(S.view==='play'&&!listening)render()}).catch(()=>{});
- claude.use('downloads').then(d=>{dl=d;if(d&&S.view==='cards')render()}).catch(()=>{});
- claude.use('db').then(async d=>{if(!d)return;db=d;
-  const timer=setTimeout(()=>toast('Couldn’t reach saved answers yet – using this device'),10000);
-  try{const r=await d.doc('game/roster').get();const as=await d.collection('answers').get();clearTimeout(timer);
-   if(r.exists&&Array.isArray(r.data().people)){S.people=r.data().people.filter(p=>p&&typeof p.name==='string').map(p=>({id:String(p.id),name:String(p.name),role:String(p.role||'Bridesmaid')}));onlyB()}
-   else if(S.people.length)saveRoster();
-   as.docs.forEach(x=>{const b=x.data();if(b&&b.a&&typeof b.a==='object')S.ans[x.id]=Object.assign({},b.a)});
-   cache();if(!listening)render()}catch(e){clearTimeout(timer)}}).catch(()=>{});
-}
+
 }
 </script>
 </body>

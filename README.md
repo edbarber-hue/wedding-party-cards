@@ -6,12 +6,23 @@ Top Trumps–style cards for the wedding party. Ricki answers a short interview 
 
 | File | What it is |
 | --- | --- |
-| `index.html` | **Ricki's Interview** – the flashcard interview site. One screen per question, all bridesmaids on each screen. Type or speak written answers, drag a slider for 1–100 ratings. Builds a preview card for every bridesmaid and exports rows for the card-builder spreadsheet. |
+| `public/index.html` | **Ricki's Interview** – the whole site in one file. One screen per question, all 10 bridesmaids on each screen. Speak or type written answers, drag a slider for 1–100 ratings. Builds a preview card for every bridesmaid, and a **Send answers** button exports everything as one file. |
+| `render.yaml` | Tells Render to host `public/` as a static site. |
 | `sample-card/` | The sample card design: front (`Main.dc.html`), back (`Back.dc.html`) and a card file showing every answer and how the stats are worked out (`CardFile.dc.html`). |
 
-### Running the interview outside Claude
+## Putting it on Render
 
-`index.html` is a single self-contained page. It was built to run as a Claude artifact, where it also gets voice answers, a read-aloud interviewer, shared saving and CSV download. Opened anywhere else (a browser, GitHub Pages), it still works with typed answers, and answers are saved in that browser only. The bridesmaid list is not stored in this file: add the names on the **The squad** tab.
+1. Push this repo to GitHub.
+2. On [render.com](https://render.com), choose **New → Blueprint**, connect this repo and click **Apply**. Render reads `render.yaml` and creates a static site called `rickis-interview`.
+3. Send Ricki the `https://….onrender.com` link it gives you. No sign-in or app needed.
+
+## How it works for Ricki
+
+- **Voice answers:** tap the red mic next to a name and talk. Uses the browser's own speech recognition – Chrome, Edge and Safari (including iPhone); not Firefox. The browser sends the audio to Google or Apple to turn it into text.
+- **Interviewer voice:** each question is read out with the phone's built-in voice. She can turn it off.
+- **Saving:** answers save automatically on her phone or laptop as she goes, so she can stop and come back on the same device and browser.
+- **Exporting:** the red **Send answers** tab (also on the last screen and the cards tab) has one big **Send my answers** button. On a phone it opens the share menu so she can send the file by Messenger, Viber, WhatsApp or email. There's also **Download the file** and **Copy as text**. She can send halfway and again at the end.
+- **The file** is a CSV with one row per bridesmaid, in the same column order as the card-builder spreadsheet's Answers tab.
 
 ## The 36 questions
 
