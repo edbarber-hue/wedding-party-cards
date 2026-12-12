@@ -7,6 +7,7 @@ Top Trumps–style cards for the wedding party. Ricki answers a short interview 
 | File | What it is |
 | --- | --- |
 | `public/index.html` | **Ricki's Interview** – the whole site in one file. One screen per question, all 10 bridesmaids on each screen. Speak or type written answers, drag a slider for 1–100 ratings. Builds a preview card for every bridesmaid, and a **Send answers** button exports everything as one file. |
+| `public/groomsmen.html` | **Ed's Interview** – the same interview for the 9 groomsmen (tap a name's role to make him Best Man). Built from `index.html` by `build_groomsmen.py`; rerun it after changing `index.html`. |
 | `render.yaml` | Tells Render to host `public/` as a static site. |
 | `sample-card/` | The sample card design: front (`Main.dc.html`), back (`Back.dc.html`) and a card file showing every answer and how the stats are worked out (`CardFile.dc.html`). |
 
@@ -62,6 +63,8 @@ Top Trumps–style cards for the wedding party. Ricki answers a short interview 
 36. Anything else you want on her card?
 
 ## How a card is built
+
+- **Most likely to…** = question 37 in her own words, or, if left blank, the 1–100 rating she scored highest on, turned into a line ("…lose her shoes before the first dance"). No two cards get the same one.
 
 - **Each stat** = the average of its three ratings, rounded. Example: Heart 100, 94, 96 → 96.7 → **97**.
 - **Title** = her highest stat: Dance Floor → The Dance Floor Menace · Stamina → The Last One Standing · Hype → The Hype Machine · Loyalty → The Ride-or-Die · Chaos → The Wildcard · Heart → The Big Softie.
