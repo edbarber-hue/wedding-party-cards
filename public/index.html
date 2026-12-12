@@ -206,9 +206,13 @@ const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.class
 let db=null,dict=null,dl=null,listening=false;
 /* ---------- storage ---------- */
 const LS=CFG.ls;
-function cache(){try{localStorage.setItem(LS,JSON.stringify({people:S.people,ans:S.ans}))}catch(e){}}
+function cache(){try{localStorage.setItem(LS,JSON.stringify({people:S.people,ans:S.ans,rv:CFG.rv||0}))}catch(e){}}
 try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c){S.people=c.people||[];S.ans=c.ans||{};onlyB()}}catch(e){}
-if(!S.people.length)S.people=CFG.roster.map((n,i)=>({id:(CFG.male?'g':'b')+String(i+1).padStart(2,'0'),name:n,role:CFG.roles[0]}));
+let rn=0;const ROSTER=CFG.roster.map(x=>{const [name,role,id]=x.split('|');return {id:id||(CFG.male?'g':'b')+String(++rn).padStart(2,'0'),name,role:role||CFG.roles[0]}});
+if(new Set(ROSTER.map(r=>r.id)).size!==ROSTER.length)console.error('Duplicate roster ids');
+let savedRv=0;try{savedRv=(JSON.parse(localStorage.getItem(LS)||'{}').rv)||0}catch(e){}
+if(!S.people.length)S.people=ROSTER.slice();
+else if(savedRv<(CFG.rv||0)){ROSTER.forEach((r,i)=>{if(!S.people.some(p=>p.id===r.id||p.name===r.name))S.people.splice(Math.min(i,S.people.length),0,r)});cache()}
 const queue={};
 function save(path,dataFn){cache();if(!db)return;const q=queue[path]||(queue[path]={busy:false,again:false,t:0});
  clearTimeout(q.t);q.t=setTimeout(run,600);

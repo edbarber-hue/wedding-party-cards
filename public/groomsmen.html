@@ -174,7 +174,8 @@ const Q=[
 {id:'X1',q:'Anything funny',t:'text',s:'Funny thing to know'},{id:'X2',q:'Anything else',t:'text',s:'Anything else'},{id:'X3',q:'Most likely to',t:'text',s:'Most likely to (own words)'},{id:'ML',q:'Most likely to',t:'text',s:'Most likely to (on the card)'}];
 Q.forEach(x=>{if(x.id[0]==='C'&&x.id.length<=3){x.t='rate';x.sec='1 to 100';x.s=x.id}});
 const CFG={who:'Ed',grp:'groomsmen',one:'groomsman',male:true,roles:['Groomsman','Best Man'],ls:'wpf-gm-v1',voice:'voice-gm/',file:'ed-answers',toss:'the garter',
- roster:['Karl Olaño','Jared Del Mundo','Andre Lagdameo','Anaath Jacob','Charles Romey','Nikolai Del Mundo','Wesley Que','Darren Espanto','RJ Cruz']};
+ rv:2,
+ roster:['Pranav Sadhwani|Best Man|g10','Athaiah Jacob|Best Man|g11','Karl Olaño','Jared Del Mundo','Andre Lagdameo','Anaath Jacob','Charles Romey','Nikolai Del Mundo','Wesley Que','Darren Espanto','RJ Cruz']};
 const W=CFG.who;const PR=t=>t.replace(/\{he\}/g,CFG.male?'he':'she').replace(/\{him\}/g,CFG.male?'him':'her').replace(/\{his\}/g,CFG.male?'his':'her').replace(/\{toss\}/g,CFG.toss);
 const LEADS=['Okay '+W+'…','Next up, '+W+'…',W+', be honest…','Alright '+W+'…','Quick one, '+W+'…',W+', think hard…','Go on, '+W+'…'];
 const isHe=p=>p.role==='Groomsman'||p.role==='Best Man';
@@ -206,9 +207,13 @@ const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.class
 let db=null,dict=null,dl=null,listening=false;
 /* ---------- storage ---------- */
 const LS=CFG.ls;
-function cache(){try{localStorage.setItem(LS,JSON.stringify({people:S.people,ans:S.ans}))}catch(e){}}
+function cache(){try{localStorage.setItem(LS,JSON.stringify({people:S.people,ans:S.ans,rv:CFG.rv||0}))}catch(e){}}
 try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c){S.people=c.people||[];S.ans=c.ans||{};onlyB()}}catch(e){}
-if(!S.people.length)S.people=CFG.roster.map((n,i)=>({id:(CFG.male?'g':'b')+String(i+1).padStart(2,'0'),name:n,role:CFG.roles[0]}));
+let rn=0;const ROSTER=CFG.roster.map(x=>{const [name,role,id]=x.split('|');return {id:id||(CFG.male?'g':'b')+String(++rn).padStart(2,'0'),name,role:role||CFG.roles[0]}});
+if(new Set(ROSTER.map(r=>r.id)).size!==ROSTER.length)console.error('Duplicate roster ids');
+let savedRv=0;try{savedRv=(JSON.parse(localStorage.getItem(LS)||'{}').rv)||0}catch(e){}
+if(!S.people.length)S.people=ROSTER.slice();
+else if(savedRv<(CFG.rv||0)){ROSTER.forEach((r,i)=>{if(!S.people.some(p=>p.id===r.id||p.name===r.name))S.people.splice(Math.min(i,S.people.length),0,r)});cache()}
 const queue={};
 function save(path,dataFn){cache();if(!db)return;const q=queue[path]||(queue[path]={busy:false,again:false,t:0});
  clearTimeout(q.t);q.t=setTimeout(run,600);
